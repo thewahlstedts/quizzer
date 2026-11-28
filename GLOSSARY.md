@@ -91,6 +91,10 @@ _Avoid_: Winnings, money, total
 The finished games kept in this browser for the Human to review: when, Level, Bot Difficulty, Mode, every Contestant's final score, the Human's place, Earnings and correct/wrong Answers. Quit games aren't recorded.
 _Avoid_: Log, past games
 
+**Analytics**:
+Anonymous counts of visits and game events (games started, finished, quit; Rooms created and joined), sent to our own GoatCounter server so we can see how Quizzer is used. Not the Human's Stats, which stay in their browser.
+_Avoid_: Stats, tracking, telemetry
+
 ## Review
 
 **Override**:
