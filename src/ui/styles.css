@@ -31,7 +31,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: default; }
 input, textarea { font: inherit; color: var(--text); }
 
-.stage { min-height: 100%; display: flex; flex-direction: column; }
+.stage {
+  min-height: 100%; display: flex; flex-direction: column;
+  /* viewport-fit=cover (index.html) lets the page run edge to edge; keep content out of the notch,
+     status bar and rounded corners. The bottom inset is applied below the podiums (.game). */
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+}
 
 /* ---------- top bar ---------- */
 .topbar {
@@ -79,12 +84,63 @@ input, textarea { font: inherit; color: var(--text); }
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
 }
 .review-card { padding: 18px 22px; }
+
+/* ---------- stats & history ---------- */
+.stats-card {
+  background: linear-gradient(180deg, var(--panel), var(--bg-2));
+  border: 1px solid var(--line); border-radius: 22px; padding: 20px 22px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); display: grid; gap: 14px; min-width: 0;
+}
+.stats-card h3 { margin: 0; font-family: var(--display); }
+.stats-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gameover .primary.big { margin: 6px auto 0; }
+.stats-periods button { font-size: 14px; padding-left: 4px; padding-right: 4px; }
+.stats-earnings { display: grid; gap: 2px; }
+.stats-label { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.stats-big { font-family: var(--display); font-weight: 800; font-size: 34px; color: var(--gold); line-height: 1.1; }
+.stats-earnings.neg .stats-big, .stats-big.neg { color: var(--coral); }
+.stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.stats-grid div { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.stats-grid dt { color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.stats-grid dd { margin: 2px 0 0; font-family: var(--display); font-weight: 800; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stats-grid small { font-family: system-ui, sans-serif; font-weight: 600; font-size: 12px; color: var(--muted); }
+.stats-empty { margin: 0; color: var(--muted); font-size: 14px; }
+.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.history li { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.history li.won { border-color: rgba(255, 201, 74, 0.45); }
+.history-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; font-family: var(--display); }
+.history li.won .history-place { color: var(--gold); }
+.history-earn { color: var(--gold); }
+.history-earn.neg { color: var(--coral); }
+.history-meta { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+/* ---------- winning ---------- */
+.gameover.won h2 { color: var(--gold); text-shadow: 0 0 30px rgba(255, 201, 74, 0.55); animation: win-bounce 0.9s cubic-bezier(.2, 1.6, .4, 1) 0.35s both; }
+.trophy { font-size: clamp(64px, 16vw, 110px); line-height: 1; filter: drop-shadow(0 0 30px rgba(255, 201, 74, 0.7)); animation: trophy-pop 0.8s cubic-bezier(.2, 1.7, .4, 1) both, trophy-shine 2.4s ease-in-out 0.8s infinite alternate; }
+@keyframes trophy-pop { from { opacity: 0; transform: scale(0.2) rotate(-20deg); } to { opacity: 1; transform: none; } }
+@keyframes trophy-shine { to { filter: drop-shadow(0 0 50px rgba(255, 201, 74, 1)); transform: translateY(-4px); } }
+@keyframes win-bounce { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 20; }
+.confetti span {
+  position: absolute; top: -20px; height: 14px; border-radius: 2px; opacity: 0;
+  animation-name: confetti-fall; animation-timing-function: cubic-bezier(.25, .6, .45, 1); animation-fill-mode: both;
+}
+@keyframes confetti-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift), 105vh) rotate(var(--spin)); }
+}
+.gameover-earnings { display: flex; justify-content: center; gap: 28px; margin: 6px 0 4px; }
+.gameover-earnings > div { display: grid; justify-items: center; gap: 2px; }
+@media (max-width: 420px) {
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .review-card h3 { margin: 0 0 4px; font-family: var(--display); }
 .review-card p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
 .setup-card h2 { font-family: var(--display); font-size: 40px; margin: 4px 0 22px; letter-spacing: -0.02em; }
 .eyebrow { color: var(--gold); text-transform: uppercase; letter-spacing: 0.14em; font-size: 12px; font-weight: 700; margin: 0; }
 .field { display: grid; gap: 8px; margin-bottom: 18px; }
 .field > span { color: var(--muted); font-size: 13px; font-weight: 600; }
+.field-note { color: var(--muted); font-size: 13px; }
 .field input {
   background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px;
 }
@@ -100,7 +156,10 @@ input, textarea { font: inherit; color: var(--text); }
 kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-size: 12px; }
 
 /* ---------- game layout ---------- */
-.game { flex: 1; display: flex; flex-direction: column; padding: 0 clamp(10px, 3vw, 32px) 18px; gap: 16px; min-width: 0; }
+.game {
+  flex: 1; display: flex; flex-direction: column; gap: 16px; min-width: 0;
+  padding: 0 clamp(10px, 3vw, 32px) calc(40px + env(safe-area-inset-bottom, 0px));
+}
 .play-area { flex: 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
 .hint { color: var(--muted); text-align: center; margin: 0 0 12px; }
 
@@ -137,7 +196,39 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
 .podium-name { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .podium-score { font-family: var(--display); font-weight: 800; font-size: 24px; color: var(--gold); }
 .podium-score.neg { color: var(--coral); }
+
+/* score change: the number counts (App.tsx), pops, and the change floats up and fades */
+.podium { position: relative; }
+.podium-score .bump { display: inline-block; }
+.podium-score .bump.up { animation: score-pop-up 0.7s ease-out; }
+.podium-score .bump.down { animation: score-pop-down 0.7s ease-out; }
+@keyframes score-pop-up { 30% { transform: scale(1.18); color: var(--teal); } }
+@keyframes score-pop-down { 30% { transform: scale(1.18); color: var(--coral); } }
+.score-delta {
+  position: absolute; left: 50%; translate: -50% 0; bottom: calc(100% + 4px); white-space: nowrap; pointer-events: none;
+  font-size: 0.85em; font-weight: 800; opacity: 0;
+  animation: score-float 1.6s ease-out forwards;
+}
+.score-delta.up { color: var(--teal); }
+.score-delta.down { color: var(--coral); }
+@keyframes score-float {
+  0% { opacity: 0; transform: translateY(6px); }
+  15% { opacity: 1; transform: translateY(0); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
 .podium.active { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(62, 230, 196, 0.35), 0 0 30px rgba(62, 230, 196, 0.25); }
+.podium.active.bot1 { border-color: var(--coral); box-shadow: 0 0 0 2px rgba(255, 93, 115, 0.35), 0 0 30px rgba(255, 93, 115, 0.25); }
+/* Whoever just Rang In: one bounce and a ripple in their colour. */
+.podium.rang { --who: var(--gold); animation: podium-bounce 0.55s cubic-bezier(.3, 1.6, .5, 1); }
+.podium.rang.bot1 { --who: var(--coral); }
+.podium.rang.bot2 { --who: var(--teal); }
+.podium.rang::after {
+  content: ''; position: absolute; inset: -2px; border-radius: inherit; border: 3px solid var(--who); pointer-events: none;
+  animation: podium-ripple 0.8s ease-out both;
+}
+@keyframes podium-bounce { 0% { transform: scale(1); } 35% { transform: scale(1.1) translateY(-6px); } 100% { transform: none; } }
+@keyframes podium-ripple { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.25); } }
 .podium.selecting { border-color: rgba(255, 201, 74, 0.6); }
 .podium.winner { border-color: var(--gold); box-shadow: 0 0 40px rgba(255, 201, 74, 0.35); }
 .avatar {
@@ -162,6 +253,11 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
   animation: rise 0.35s ease;
 }
 .clue-text { font-family: var(--display); font-weight: 700; font-size: clamp(22px, 3.4vw, 38px); line-height: 1.25; text-align: center; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+/* The card eases in and out of its compact form while the Human types (see the phone rules below). */
+.clue-card { transition: min-height 0.35s cubic-bezier(.2,.8,.25,1), padding 0.35s cubic-bezier(.2,.8,.25,1); }
+.clue-text { transition: font-size 0.35s cubic-bezier(.2,.8,.25,1); }
+.clue-screen, .final { transition: gap 0.35s cubic-bezier(.2,.8,.25,1); }
+.answer-box { animation: rise 0.35s ease both; }
 .answer-reveal { overflow-wrap: anywhere; }
 .answer-reveal { margin: 22px 0 0; text-align: center; font-size: clamp(18px, 2.4vw, 26px); color: var(--teal); font-weight: 700; animation: rise 0.3s ease; }
 .answer-reveal span { color: var(--muted); font-weight: 500; }
@@ -183,14 +279,75 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
 .ring:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 4px 0 #8f1f33, 0 8px 20px rgba(255, 93, 115, 0.3); }
 .ring:disabled { filter: grayscale(0.7) brightness(0.6); }
 
-.answer-box { display: flex; gap: 10px; min-width: 0; }
+.answer-box { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.answer-box .primary { width: 100%; min-height: 54px; font-size: 18px; border-radius: 14px; }
 .answer-box input {
-  flex: 1; min-width: 0; background: var(--bg); border: 2px solid var(--teal); border-radius: 14px; padding: 14px 16px; font-size: 20px;
+  width: 100%; min-width: 0; background: var(--bg); border: 2px solid var(--teal); border-radius: 14px; padding: 14px 16px; font-size: 20px;
   box-shadow: 0 0 30px rgba(62, 230, 196, 0.15);
 }
 .answer-box input:focus { outline: none; }
 
 .typing { text-align: center; color: var(--muted); font-size: 18px; margin: 0; }
+
+/* ---------- a Bot's Answer ---------- */
+.bot-answer {
+  --who: var(--coral); --who-soft: rgba(255, 93, 115, 0.2);
+  align-self: center; width: min(100%, 420px); display: grid; justify-items: center; gap: 8px;
+  padding: 14px 18px 16px; border-radius: 20px; border: 2px solid var(--who);
+  background: linear-gradient(180deg, var(--who-soft), rgba(29, 24, 56, 0.92));
+  box-shadow: 0 0 36px var(--who-soft);
+  animation: bot-answer-in 0.35s cubic-bezier(.2, 1.4, .4, 1) both, bot-answer-out 0.35s ease 2.05s forwards;
+}
+.bot-answer-bot2 { --who: var(--teal); --who-soft: rgba(62, 230, 196, 0.18); }
+.bot-answer-head { display: flex; align-items: center; gap: 8px; color: var(--who); font-weight: 800; font-size: 15px; }
+.bot-answer-head .avatar { width: 28px; height: 28px; font-size: 13px; }
+.bot-answer-text {
+  font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.2; text-align: center;
+  min-height: 1.2em; overflow-wrap: anywhere; color: var(--text);
+}
+.bot-answer-text.masked { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.15em; }
+.caret { display: inline-block; width: 3px; height: 0.95em; margin-left: 3px; vertical-align: -0.1em; background: var(--who); animation: caret 0.5s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.bot-answer-badge {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+  font-family: var(--display); font-weight: 800; font-size: 18px;
+  animation: stamp-in 0.4s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.bot-answer-badge .mark { font-size: 20px; line-height: 1; }
+.bot-answer.ok .bot-answer-badge { color: #06261f; background: var(--teal); box-shadow: 0 0 24px rgba(62, 230, 196, 0.55); }
+.bot-answer.bad .bot-answer-badge { color: #fff; background: var(--coral); box-shadow: 0 0 24px rgba(255, 93, 115, 0.5); }
+.bot-answer.bad { animation: bot-answer-in 0.35s cubic-bezier(.2, 1.4, .4, 1) both, verdict-shake 0.45s ease 0.1s, bot-answer-out 0.35s ease 2.05s forwards; }
+@keyframes bot-answer-in { from { opacity: 0; transform: translateY(10px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes bot-answer-out { to { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+
+/* ---------- a Bot Rang In ---------- */
+.bot-rang { --who: var(--coral); --who-soft: rgba(255, 93, 115, 0.22); position: relative; display: grid; justify-items: center; gap: 8px; align-self: center; }
+.bot-rang-bot2 { --who: var(--teal); --who-soft: rgba(62, 230, 196, 0.2); }
+.bot-rang-pill {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 10px;
+  padding: 12px 26px 12px 14px; border-radius: 999px; border: 2px solid var(--who);
+  background: linear-gradient(180deg, var(--who-soft), rgba(29, 24, 56, 0.9));
+  font-family: var(--display); font-weight: 800; font-size: 26px; color: var(--who);
+  box-shadow: 0 0 40px var(--who-soft);
+  animation: rang-slam 0.5s cubic-bezier(.2, 1.5, .4, 1) both, rang-glow 1.2s ease-in-out 0.5s 2 alternate;
+}
+.bot-rang-pill .avatar { width: 38px; height: 38px; font-size: 18px; }
+.bot-rang-wave {
+  position: absolute; left: 50%; top: 31px; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+  border: 3px solid var(--who); opacity: 0; pointer-events: none;
+  animation: rang-wave 0.8s ease-out 0.15s both;
+}
+.bot-rang .typing { animation: rise 0.3s ease 0.5s both; }
+@keyframes rang-slam {
+  0% { opacity: 0; transform: scale(1.9); }
+  60% { opacity: 1; transform: scale(0.94); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes rang-glow { to { box-shadow: 0 0 60px var(--who); } }
+@keyframes rang-wave {
+  from { opacity: 0.9; transform: scale(0.3); }
+  to { opacity: 0; transform: scale(2.6); }
+}
 .dots::after { content: ''; animation: dots 1.2s steps(4) infinite; }
 @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
 
@@ -219,7 +376,29 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
   border: 1px solid rgba(255, 201, 74, 0.5); animation: rise 0.4s ease;
 }
 .dd-splash h2 { font-family: var(--display); font-weight: 800; font-size: clamp(36px, 7vw, 72px); margin: 0 0 18px; color: var(--gold); letter-spacing: -0.02em; text-shadow: 0 4px 30px rgba(255, 201, 74, 0.5); }
+.bot-wager { --who: var(--coral); display: grid; justify-items: center; gap: 6px; }
+.bot-wager-bot2 { --who: var(--teal); }
+.bot-wager h2 { margin-bottom: 8px; }
+.bot-wager-line { display: flex; align-items: center; gap: 10px; color: var(--who); font-weight: 800; font-size: 20px; }
+.bot-wager-line .avatar { width: 34px; height: 34px; font-size: 16px; }
+.bot-wager-amount {
+  font-family: var(--display); font-weight: 800; font-size: clamp(44px, 9vw, 80px); line-height: 1; color: var(--who);
+  text-shadow: 0 0 30px var(--who); animation: stamp-in 0.45s cubic-bezier(.2, 1.6, .4, 1) 0.15s both;
+}
 .wager-box { display: grid; gap: 10px; justify-items: center; }
+/* The quick-pick buttons sit above the input, so nothing the Human needs is below the field the
+   on-screen keyboard rises to. */
+.wager-box .wager-standings { order: 0; }
+.wager-box label { order: 1; }
+.wager-box .quick { order: 2; }
+.wager-box .row { order: 3; }
+.wager-standings { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
+.wager-standings li { display: flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px 4px 4px; font-size: 14px; min-width: 0; }
+.wager-standings li.human { border-color: rgba(255, 201, 74, 0.5); }
+.wager-standings .avatar { width: 24px; height: 24px; font-size: 11px; }
+.wager-standings .name { font-weight: 700; max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wager-standings .score { font-family: var(--display); font-weight: 800; color: var(--gold); }
+.wager-standings .score.neg { color: var(--coral); }
 .wager-box label { font-weight: 700; }
 .wager-box label small { color: var(--muted); font-weight: 500; }
 .wager-box input { width: 180px; background: var(--bg); border: 2px solid var(--gold); border-radius: 12px; padding: 10px 12px; font-size: 22px; text-align: center; font-family: var(--display); font-weight: 700; }
@@ -261,7 +440,13 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
 
 /* ---------- selection animation ---------- */
 .board.has-chosen .tile:not(.chosen),
-.board.has-chosen .cat { opacity: 0.35; transition: opacity 0.3s ease; }
+.board.has-chosen .cat:not(.chosen) { opacity: 0.35; transition: opacity 0.3s ease; }
+.board.has-chosen .cat.chosen {
+  position: relative; z-index: 2; color: var(--gold);
+  border-color: var(--gold); box-shadow: 0 0 24px rgba(255, 201, 74, 0.45);
+  animation: chosen-cat 0.3s ease-out both;
+}
+@keyframes chosen-cat { from { transform: scale(1); } to { transform: scale(1.08); } }
 .tile.chosen {
   position: relative; z-index: 2; color: #2a1a00;
   background: linear-gradient(180deg, var(--gold), var(--gold-deep));
@@ -279,13 +464,17 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
   position: absolute; inset: 0; z-index: 1; border-radius: inherit;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   background: linear-gradient(180deg, var(--gold), var(--gold-deep)); color: #2a1a00;
-  animation: flip-face-out 0.45s ease 0.45s forwards;
+  animation: flip-face-out 0.4s ease 1.6s forwards; /* timing overridden inline from App.tsx */
   pointer-events: none;
 }
-.flip-cat { font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(12px, 1.6vw, 16px); opacity: 0.8; text-align: center; padding: 0 12px; }
-.flip-val { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 8vw, 88px); line-height: 1; }
+.flip-cat {
+  font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+  font-size: clamp(24px, 5vw, 52px); line-height: 1.1; text-align: center; text-wrap: balance;
+  overflow-wrap: anywhere; padding: 0 16px;
+}
+.flip-val { font-family: var(--display); font-weight: 700; font-size: clamp(18px, 3vw, 30px); line-height: 1; opacity: 0.75; }
 @keyframes flip-face-out { to { opacity: 0; visibility: hidden; } }
-.clue-screen.entering > .clue-meta, .clue-screen.entering > .timer, .clue-screen.entering > .ring { animation: rise 0.35s ease 0.55s both; }
+.clue-screen.entering > .clue-meta, .clue-screen.entering > .timer, .clue-screen.entering > .ring { animation: rise 0.35s ease var(--enter-delay, 1.8s) both; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
@@ -300,6 +489,89 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
   .round-tag { display: none; }
 }
 
+/* ---------- verdict: the Human's Answer judged ---------- */
+.clue-card.verdict-ok { animation: verdict-glow 1.6s ease-out; }
+.clue-card.verdict-bad { animation: verdict-shake 0.5s cubic-bezier(.36,.07,.19,.97), verdict-flash 1.6s ease-out; }
+@keyframes verdict-glow {
+  0% { border-color: var(--teal); box-shadow: 0 0 0 0 rgba(62, 230, 196, 0.7), 0 30px 80px rgba(0, 0, 0, 0.4); }
+  30% { border-color: var(--teal); box-shadow: 0 0 0 12px rgba(62, 230, 196, 0), 0 0 60px rgba(62, 230, 196, 0.45); }
+  100% { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4); }
+}
+@keyframes verdict-shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-8px); }
+  40%, 60% { transform: translateX(8px); }
+}
+@keyframes verdict-flash {
+  0%, 40% { border-color: var(--coral); box-shadow: 0 0 50px rgba(255, 93, 115, 0.4); }
+}
+.verdict {
+  position: absolute; inset: 0; z-index: 2; border-radius: inherit; overflow: hidden;
+  display: grid; place-items: center; pointer-events: none;
+  animation: verdict-out 1.6s ease forwards;
+}
+/* Near-opaque so the Clue text underneath doesn't fight the stamp; it fades back in after. */
+.verdict.ok { background: radial-gradient(circle at 50% 50%, rgba(62, 230, 196, 0.22), transparent 65%), rgba(29, 24, 56, 0.96); }
+.verdict.bad { background: radial-gradient(circle at 50% 50%, rgba(255, 93, 115, 0.2), transparent 65%), rgba(29, 24, 56, 0.96); }
+@keyframes verdict-out { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+.verdict-stamp { display: grid; justify-items: center; gap: 2px; animation: stamp-in 0.45s cubic-bezier(.2,1.6,.4,1) both; }
+.verdict-word { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 7vw, 64px); line-height: 1; letter-spacing: -0.01em; }
+.verdict-delta { font-family: var(--display); font-weight: 800; font-size: clamp(20px, 3.5vw, 32px); }
+.verdict.ok .verdict-word, .verdict.ok .verdict-delta { color: var(--teal); text-shadow: 0 0 24px rgba(62, 230, 196, 0.6); }
+.verdict.bad .verdict-word, .verdict.bad .verdict-delta { color: var(--coral); text-shadow: 0 0 24px rgba(255, 93, 115, 0.5); }
+@keyframes stamp-in { from { opacity: 0; transform: scale(1.8) rotate(-6deg); } to { opacity: 1; transform: none; } }
+.spark {
+  position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%;
+  background: var(--gold); box-shadow: 0 0 10px var(--gold);
+  animation: spark 0.9s ease-out 0.1s both;
+}
+.spark:nth-child(3n) { background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+@keyframes spark {
+  from { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); }
+  to { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(0.3); }
+}
+
+/* While the Human types an Answer on a phone, keep the Clue at the top and compact so the
+   Category, Clue, timer and answer box fit above the on-screen keyboard. */
+@media (max-width: 640px), (max-height: 700px) {
+  .play-area:has(.answer-box), .play-area:has(.wager-box) { justify-content: flex-start; }
+  .final:has(.wager-box) { gap: 10px; }
+  .clue-screen:has(.answer-box), .final:has(.answer-box) { gap: 10px; }
+  .clue-screen:has(.answer-box) .clue-card, .final:has(.answer-box) .clue-card { min-height: 0; padding: 18px 20px; }
+  .clue-screen:has(.answer-box) .clue-text, .final:has(.answer-box) .clue-text { font-size: 22px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- online play ---------- */
+.online-card, .lobby { display: grid; gap: 12px; }
+.online-card h2, .lobby h2 { margin: 0; }
+.online-card .hint, .lobby .hint { margin: 0; }
+.join-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.join-row input {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  font-size: 18px; letter-spacing: 0.15em; text-transform: uppercase; min-width: 0;
+}
+.lobby .field { margin-bottom: 4px; }
+.room-code { font-family: var(--display); font-size: 56px; letter-spacing: 0.18em; color: var(--gold); text-align: center; line-height: 1; }
+.lobby .eyebrow { margin: 0; text-align: center; }
+.lobby > .row { justify-content: center; }
+.members { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.members li {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+}
+.members .who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.members .tag { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.members li.away { opacity: 0.55; }
+.members li.bots { color: var(--muted); justify-content: center; }
+.error { color: var(--coral); margin: 0; text-align: center; }
+.segmented button:disabled { cursor: default; }
+.turn-clock { text-align: center; color: var(--muted); margin: 0; font-variant-numeric: tabular-nums; }
+.banner { text-align: center; margin: 0; padding: 8px 12px; background: rgba(255, 93, 115, 0.15); color: var(--coral); }
+.vote { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.vote p { margin: 0; }
+.members .remove { padding: 4px 10px; font-size: 13px; }

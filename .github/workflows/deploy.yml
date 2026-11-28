@@ -26,6 +26,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          # Analytics (ADR 0005): the self-hosted GoatCounter's count endpoint. Empty = send nothing.
+          VITE_GOATCOUNTER_URL: https://stats.thewahlstedts.com/count
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

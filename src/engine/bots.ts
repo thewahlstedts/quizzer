@@ -1,5 +1,5 @@
 import type { BotDifficulty, Board, CellRef, Rng } from './types'
-import { pick, randInt } from './rng'
+import { pick, randInt, shuffle } from './rng'
 
 interface SkillProfile {
   /** Chance of knowing a Rank 1 Clue. */
@@ -87,7 +87,22 @@ export function clamp(n: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, n))
 }
 
-export const BOT_NAMES: Record<'bot1' | 'bot2', string> = { bot1: 'Ada', bot2: 'Max' }
+/** Pool the two Bots' names are dealt from each game. */
+export const BOT_NAMES: readonly string[] = [
+  'Ada', 'Max', 'Ruby', 'Leo', 'Nora', 'Felix', 'Iris', 'Otto', 'Mabel', 'Hugo',
+  'June', 'Theo', 'Pearl', 'Milo', 'Hazel', 'Jasper', 'Wren', 'Arlo', 'Cleo', 'Rex',
+  'Ivy', 'Gus', 'Stella', 'Ezra', 'Opal', 'Dex', 'Rosa', 'Kip', 'Lola', 'Abe',
+  'Priya', 'Kenji', 'Amara', 'Diego', 'Sana', 'Tariq', 'Mei', 'Kofi', 'Lena', 'Omar',
+]
+
+/**
+ * `count` distinct Bot names, never matching a Human's name (case-insensitive).
+ * Accepts one Human name or several.
+ */
+export function dealBotNames(rng: Rng, humanNames: string | readonly string[], count = 2): string[] {
+  const taken = new Set((typeof humanNames === 'string' ? [humanNames] : humanNames).map((n) => n.trim().toLowerCase()))
+  return shuffle(rng, BOT_NAMES.filter((n) => !taken.has(n.toLowerCase()))).slice(0, count)
+}
 
 export function randomDelay(rng: Rng, lo: number, hi: number): number {
   return randInt(rng, lo, hi)
