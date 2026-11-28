@@ -5,6 +5,7 @@ import { RemoteClient, webSocketTransport, type ClientSnapshot } from '../net/cl
 import type { RoomSettings } from '../net/protocol'
 import { countdownSecond, cuesFor, waitSecond } from './cues'
 import { play } from './sound'
+import { countEvent } from './analytics'
 
 /**
  * Where the game server listens: the same host as the page, on /ws (Caddy routes it in production;
@@ -118,6 +119,7 @@ export function useOnlineGame(): OnlineGame {
       }
       const next = s.view
       const prev = prevView.current
+      if (next?.phase.kind === 'gameOver' && prev && prev.phase.kind !== 'gameOver') countEvent('online-finish')
       if (next && prev && next !== prev) for (const cue of cuesFor(prev, next, meRef.current)) play(cue)
       prevView.current = next
       setSnap(s)
@@ -173,6 +175,7 @@ export function useOnlineGame(): OnlineGame {
       play('start') // unlocks audio inside the tap (iOS)
       setActive(true)
       connect('', name)
+      countEvent('online-create-room')
     },
     [connect],
   )
@@ -181,6 +184,7 @@ export function useOnlineGame(): OnlineGame {
       play('start')
       setActive(true)
       connect(code.trim().toUpperCase(), name)
+      countEvent('online-join-room')
     },
     [connect],
   )
@@ -210,7 +214,10 @@ export function useOnlineGame(): OnlineGame {
     leave,
     dispatch: useCallback((a: HumanAction) => client.current?.act(a), []),
     changeSettings: useCallback((s: RoomSettings) => client.current?.changeSettings(s), []),
-    start: useCallback(() => client.current?.start(), []),
+    start: useCallback(() => {
+      if (client.current) countEvent('online-start')
+      client.current?.start()
+    }, []),
     kick: useCallback((id: ContestantId) => client.current?.kick(id), []),
   }
 }

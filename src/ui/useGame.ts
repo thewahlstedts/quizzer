@@ -6,6 +6,7 @@ import { play } from './sound'
 import { countdownSecond, cuesFor, waitSecond } from './cues'
 import { loadRecentAnswers, rememberDeal } from './recent'
 import { addRecord, recordFromState } from './history'
+import { countEvent } from './analytics'
 
 const rng = Math.random
 
@@ -22,7 +23,11 @@ export function useGame() {
     ref.current = next
     if (prev && next && prev !== next) cues(prev, next)
     // Record a finished game once, as it reaches Game Over (quit games aren't recorded).
-    if (next?.phase.kind === 'gameOver' && prev?.phase.kind !== 'gameOver') addRecord(recordFromState(next, Date.now()))
+    if (next?.phase.kind === 'gameOver' && prev?.phase.kind !== 'gameOver') {
+      const record = recordFromState(next, Date.now())
+      addRecord(record)
+      countEvent(record.won ? 'solo-finish-won' : 'solo-finish-lost')
+    }
     setState(next)
   }, [])
 
@@ -44,11 +49,15 @@ export function useGame() {
       const dealt = new Set([...game.board.categories, ...game.nextBoard.categories, ...game.final.options].map((c) => c.id))
       rememberDeal(BANKS[level].categories.filter((c) => dealt.has(c.id)))
       commit(game)
+      countEvent(`solo-start-level-${level}`)
     },
     [commit],
   )
 
-  const quit = useCallback(() => commit(null), [commit])
+  const quit = useCallback(() => {
+    if (ref.current && ref.current.phase.kind !== 'gameOver') countEvent('solo-quit')
+    commit(null)
+  }, [commit])
 
   useEffect(() => {
     let lastTick: string | null = null
